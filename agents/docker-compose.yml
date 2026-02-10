@@ -1,0 +1,35 @@
+services:
+  agent:
+    image: claude
+    build: .
+    working_dir: /workspace
+    tty: true
+    stdin_open: true
+    volumes:
+     - .:/workspace/:rw
+    depends_on:
+      - github-auth
+    expose:
+      - "9000"
+
+  github-auth:
+    image: github-auth
+    build: .
+    working_dir: /workspace
+    tty: true
+    stdin_open: true
+    volumes:
+     - ./github-auth/:/workspace/:rw
+    secrets:
+      - source: github-app-private-key
+        target: github-app-private-key.pem
+    environment:
+      GITHUB_APP_ID: ${GITHUB_APP_ID}
+      GITHUB_APP_PRIVATE_KEY_CONTAINER_PATH: /run/secrets/github-app-private-key.pem
+    expose:
+      - "8000"
+    restart: unless-stopped 
+
+secrets:
+  github-app-private-key:
+    file: ${GITHUB_APP_PRIVATE_KEY_PATH}
